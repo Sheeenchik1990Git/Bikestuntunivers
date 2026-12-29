@@ -17,7 +17,7 @@
 
 ### GitHub Pages
 
-В репозитории открой Settings → Pages. В разделе Build and deployment выбери Deploy from a branch, ветку ai/mesh-lab и папку /mesh-lab. Если GitHub не предлагает подпапку, можно перенести файлы папки mesh-lab в корень отдельной ветки.
+В репозитории открой Settings → Pages. В разделе Build and deployment выбери Deploy from a branch, ветку ai/mesh-lab и папку /(root). После публикации открой адрес сайта с путём /mesh-lab/ в конце.
 
 ## Форматы
 
