@@ -130,7 +130,6 @@ function setModel(object, name) {
     scene.remove(currentRoot);
     disposeObject(currentRoot);
   }
-  clearObjectUrls();
   currentRoot = object;
   const box = new THREE.Box3().setFromObject(object);
   const size = box.getSize(new THREE.Vector3());
@@ -226,6 +225,7 @@ async function handleFile(file) {
   materialCache = [];
   isWireframe = false;
   $("wireBtn").classList.remove("active");
+  clearObjectUrls();
   try {
     const object = /\.zip$/i.test(file.name) ? await loadZip(file) : await loadSingleFile(file);
     setModel(object, file.name.replace(/\.[^.]+$/, ""));
