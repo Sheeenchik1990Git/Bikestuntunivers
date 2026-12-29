@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Mesh Lab — лёгкий просмотрщик 3D-моделей OBJ и GLB прямо в браузере.">
+  <title>Mesh Lab — 3D Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Mesh Lab">
+        <span class="brand-symbol"><span></span><span></span><span></span></span>
+        <span class="brand-name">MESH<span>LAB</span></span>
+      </a>
+      <div class="topbar-center"><span class="live-dot"></span> LOCAL 3D WORKSPACE</div>
+      <div class="topbar-right"><span class="version">BROWSER TOOL / 01</span><span class="topbar-mark">ML</span></div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="panel-heading">
+          <div><div class="eyebrow">01 / IMPORT</div><h1>Загрузить модель</h1></div>
+          <span class="heading-index">01</span>
+        </div>
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input id="fileInput" type="file" accept=".zip,.obj,.glb">
+          <span class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <strong>Перетащи файл сюда</strong>
+          <span class="dropzone-sub">или нажми, чтобы выбрать</span>
+          <span class="file-types">ZIP · OBJ · GLB</span>
+        </label>
+        <div class="panel-section">
+          <div class="section-title"><span>VIEW CONTROLS</span><i></i></div>
+          <button class="control-row" id="resetBtn"><span class="control-icon">↺</span><span><b>Сбросить камеру</b><small>Вернуть начальный ракурс</small></span><kbd>R</kbd></button>
+          <button class="control-row" id="spinBtn"><span class="control-icon">◌</span><span><b>Авто вращение</b><small>Медленный обзор модели</small></span><span class="toggle" id="spinToggle"></span></button>
+          <button class="control-row" id="wireBtn"><span class="control-icon">▦</span><span><b>Каркасная сетка</b><small>Показать геометрию модели</small></span><span class="toggle" id="wireToggle"></span></button>
+        </div>
+        <div class="panel-section stats-section">
+          <div class="section-title"><span>MODEL INFO</span><i></i></div>
+          <div class="model-name" id="modelName">Нет загруженной модели</div>
+          <div class="stats-grid">
+            <div class="stat"><strong id="vertexCount">—</strong><span>ВЕРШИНЫ</span></div>
+            <div class="stat"><strong id="faceCount">—</strong><span>ПОЛИГОНЫ</span></div>
+            <div class="stat"><strong id="materialCount">—</strong><span>МАТЕРИАЛЫ</span></div>
+          </div>
+        </div>
+        <div class="sidebar-footer"><span class="footer-square"></span><span>ФАЙЛЫ НЕ ОТПРАВЛЯЮТСЯ НА СЕРВЕР</span></div>
+      </aside>
+
+      <main class="stage">
+        <div class="stage-topline">
+          <div class="stage-breadcrumb"><span>WORKSPACE</span><b>/</b><strong>VIEWPORT</strong></div>
+          <div class="stage-status" id="status"><span class="status-dot"></span> ОЖИДАНИЕ ФАЙЛА</div>
+        </div>
+        <section class="viewport" id="viewport" aria-label="3D-предпросмотр модели">
+          <canvas id="renderCanvas"></canvas>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-orbit orbit-one"></div><div class="empty-orbit orbit-two"></div>
+            <div class="empty-cube"><svg viewBox="0 0 100 100" fill="none"><path d="M50 8 88 29v43L50 94 12 72V29L50 8Z" stroke="currentColor" stroke-width="1.6"/><path d="M12 29 50 51l38-22M50 51v43M31 19l38 22" stroke="currentColor" stroke-width="1.4"/><path d="m31 41 19 11 19-11" stroke="currentColor" stroke-width="1" opacity=".45"/></svg></div>
+            <div class="empty-copy"><span class="eyebrow">READY TO INSPECT</span><h2>Твоя модель.<br><em>Любой угол.</em></h2><p>Загрузи 3D-файл, чтобы начать просмотр.</p></div>
+            <div class="empty-hint">DRAG & DROP <span>·</span> ROTATE <span>·</span> ZOOM</div>
+          </div>
+          <div class="viewport-label"><span class="crosshair">＋</span><span id="viewportName">SCENE / EMPTY</span></div>
+          <div class="viewport-actions"><button id="fullscreenBtn" class="icon-button" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+          <div class="viewport-bottom"><span>ORBIT <b>DRAG</b></span><span>ZOOM <b>SCROLL / PINCH</b></span><span>PAN <b>RIGHT DRAG</b></span></div>
+        </section>
+        <footer class="stage-footer"><span>MESHLAB <b>—</b> BUILT FOR CREATORS</span><span id="fileStatus">NO ASSET LOADED</span></footer>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
